@@ -497,6 +497,121 @@ tbody tr:hover {
     color: #94A3B8;
 }
 
+/* ===== 10 bis. Données réelles du voyage ===== */
+.info-ville {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.info-discret {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--gris-texte);
+}
+
+.infos-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));   /* autant de colonnes que la largeur permet */
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.info-bloc {
+    background-color: var(--gris-fond);
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.info-bloc h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.info-bloc h3 i,
+.sous-titre i {
+    color: var(--bleu);
+}
+
+.info-meteo,
+.info-feries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.info-meteo i {
+    width: 22px;
+    color: var(--bleu);
+}
+
+.info-valise {
+    margin: 10px 0 0;
+    font-weight: 600;
+    color: var(--vert);
+}
+
+.drapeau {
+    height: 18px;
+    vertical-align: -2px;
+    border-radius: 3px;
+    margin-right: 8px;
+}
+
+.carte-lieux {
+    position: relative;
+    z-index: 0;               /* garde la carte sous l'en-tête fixe pendant le défilement */
+    height: 380px;
+    border-radius: 14px;
+    border: 1px solid var(--bordure);
+    margin-top: 12px;
+}
+
+.activites {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);   /* 3 colonnes, 2 sur téléphone */
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.activite {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: var(--gris-fond);
+    border-radius: 14px;
+    overflow: hidden;          /* la photo suit les coins arrondis */
+    font-size: 13px;
+    color: var(--gris-texte);
+}
+
+.activite img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;         /* remplit le cadre sans déformer la photo */
+}
+
+.activite strong,
+.activite span {
+    padding: 0 12px;
+}
+
+.activite strong {
+    color: var(--nuit);
+    font-size: 14px;
+}
+
+.activite span {
+    padding-bottom: 12px;
+}
+
+.activite:hover {
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
 /* ===== 11. Écrans étroits (téléphone) ===== */
 @media (max-width: 760px) {
     .entete-contenu,
@@ -525,5 +640,9 @@ tbody tr:hover {
 
     .categorie .nom {
         width: 110px;
+    }
+
+    .activites {
+        grid-template-columns: repeat(2, 1fr);
     }
 }

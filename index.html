@@ -8,8 +8,12 @@
     <!-- Police Poppins (Google Fonts) et icônes (Font Awesome) : il faut Internet pour les charger -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet : la bibliothèque qui dessine la carte OpenStreetMap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
     <script src="js/script.js" defer></script>
+    <script src="js/donnees-reelles.js" defer></script>
 </head>
 <body>
 
@@ -187,6 +191,40 @@
                     <span class="montant">45 €</span>
                 </li>
             </ul>
+        </section>
+
+        <!-- ===== INFOS RÉELLES DU VOYAGE (remplies par js/donnees-reelles.js, cachées avant la première simulation) ===== -->
+        <section id="infos-voyage" class="conteneur carte" hidden>
+            <h2 class="titre-section"><i class="fa-solid fa-earth-africa"></i> Votre destination en vrai</h2>
+            <p id="info-ville" class="info-ville">Destination</p>
+            <p id="info-monnaie" class="info-discret"></p>
+
+            <div class="infos-grille">
+                <div class="info-bloc">
+                    <h3><i class="fa-solid fa-cloud-sun"></i> Météo du séjour</h3>
+                    <ul id="info-meteo" class="info-meteo"></ul>
+                    <p id="info-valise" class="info-valise"></p>
+                    <p id="info-meteo-source" class="info-discret"></p>
+                </div>
+                <div class="info-bloc">
+                    <h3><i class="fa-solid fa-right-left"></i> Votre budget sur place</h3>
+                    <p id="info-taux">Chargement du taux du jour…</p>
+                </div>
+                <div class="info-bloc">
+                    <h3><i class="fa-regular fa-calendar-xmark"></i> Jours fériés</h3>
+                    <p id="info-feries-message">Chargement…</p>
+                    <ul id="info-feries" class="info-feries"></ul>
+                </div>
+            </div>
+
+            <h3 class="sous-titre"><i class="fa-solid fa-map-location-dot"></i> Hébergements et restaurants autour du centre</h3>
+            <div id="carte" class="carte-lieux"></div>
+            <p id="info-lieux" class="info-discret"></p>
+            <p class="info-discret">Les lieux sont réels (OpenStreetMap). Les prix restent ceux de votre budget : une estimation.</p>
+
+            <h3 class="sous-titre"><i class="fa-solid fa-camera"></i> À voir autour de la ville</h3>
+            <p id="info-activites-message" class="info-discret"></p>
+            <div id="info-activites" class="activites"></div>
         </section>
 
         <!-- ===== HISTORIQUE (le JavaScript ajoute une ligne <tr> par simulation) ===== -->
