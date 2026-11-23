@@ -198,6 +198,55 @@ function afficherFeries(feries) {
 let carte = null;
 let calqueLieux = null;
 
+// Crée un bouton-lien qui s'ouvre dans un nouvel onglet
+function creerBouton(texte, adresse) {
+    const lien = document.createElement("a");
+    lien.className = "fiche-bouton";
+    lien.href = adresse;
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    lien.textContent = texte;
+    return lien;
+}
+
+// La fiche d'un lieu sur la carte : son nom, son adresse et des liens vers ses photos et ses prix.
+// Les photos et les prix ne sont pas dans les données gratuites : on renvoie vers Google Maps et Booking.
+function creerFiche(lieu, ville, estHebergement) {
+    const p = lieu.properties;
+    const recherche = encodeURIComponent(p.name + ", " + ville.name);
+    const fiche = document.createElement("div");
+    fiche.className = "fiche-lieu";
+
+    const nom = document.createElement("strong");
+    nom.textContent = p.name;
+    const adresse = document.createElement("span");
+    adresse.textContent = [p.housenumber, p.street].filter(Boolean).join(" ") || (estHebergement ? "Hébergement" : "Restaurant");
+    fiche.append(nom, adresse,
+        creerBouton("Photos et avis (Google Maps)", "https://www.google.com/maps/search/?api=1&query=" + recherche));
+    if (estHebergement) {
+        fiche.append(creerBouton("Prix des chambres (Booking)", "https://www.booking.com/searchresults.fr.html?ss=" + recherche));
+    }
+    return fiche;
+}
+
+// Au premier clic, on demande à OpenStreetMap si le lieu a un site officiel ; si oui, on ajoute le bouton
+async function ajouterSiteOfficiel(lieu, fiche) {
+    if (fiche.dataset.verifie) return; // déjà fait
+    fiche.dataset.verifie = "oui";
+    const p = lieu.properties;
+    const type = { N: "node", W: "way", R: "relation" }[p.osm_type];
+    try {
+        const donnees = await lireJson("https://api.openstreetmap.org/api/0.6/" + type + "/" + p.osm_id + ".json");
+        const tags = donnees.elements[0].tags || {};
+        const site = tags.website || tags["contact:website"];
+        if (site && site.startsWith("http")) {
+            fiche.append(creerBouton("Site officiel", site));
+        }
+    } catch (erreur) {
+        // pas de site trouvé : les deux autres boutons suffisent
+    }
+}
+
 function afficherCarte(ville, hebergements, restaurants) {
     if (!carte) {
         carte = L.map("carte");
@@ -210,23 +259,20 @@ function afficherCarte(ville, hebergements, restaurants) {
     carte.setView([ville.latitude, ville.longitude], 14);
     calqueLieux.clearLayers();
 
-    const ajouter = function (lieu, couleur) {
+    const ajouter = function (lieu, couleur, estHebergement) {
         const [lon, lat] = lieu.geometry.coordinates;
-        const p = lieu.properties;
-        const lien = document.createElement("a");
-        lien.href = "https://www.openstreetmap.org/" + { N: "node", W: "way", R: "relation" }[p.osm_type] + "/" + p.osm_id;
-        lien.target = "_blank";
-        lien.rel = "noopener";
-        lien.textContent = p.name;
+        const fiche = creerFiche(lieu, ville, estHebergement);
         L.circleMarker([lat, lon], { radius: 8, color: couleur, fillOpacity: 0.85 })
-            .bindPopup(lien)
+            .bindTooltip(lieu.properties.name)      // le nom apparaît au survol de la souris
+            .bindPopup(fiche)                       // la fiche s'ouvre au clic
+            .on("popupopen", function () { ajouterSiteOfficiel(lieu, fiche); })
             .addTo(calqueLieux);
     };
-    hebergements.forEach(function (lieu) { ajouter(lieu, "#2563EB"); });
-    restaurants.forEach(function (lieu) { ajouter(lieu, "#10B981"); });
+    hebergements.forEach(function (lieu) { ajouter(lieu, "#2563EB", true); });
+    restaurants.forEach(function (lieu) { ajouter(lieu, "#10B981", false); });
 
     ecrire("info-lieux", hebergements.length + " hébergements (bleu) et " + restaurants.length +
-        " restaurants (vert) près du centre. Cliquez sur un point pour ouvrir sa fiche.");
+        " restaurants (vert) près du centre. Survolez un point pour son nom, cliquez pour ses photos et ses prix.");
     setTimeout(function () { carte.invalidateSize(); }, 200); // la carte était cachée : on recalcule sa taille
 }
 
